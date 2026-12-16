@@ -106,7 +106,11 @@ internal suspend fun OidcProvider.refreshTokenInternal(refreshToken: String): Oi
     val response = client.submitForm(url, formParameters) {
         expectSuccess = true
         if (useBasicAuth) {
-            basicAuth(username = oauthConfig.clientId, password = oauthConfig.clientSecret)
+            // RFC 6749 2.3.1: form-encode the client ID and secret before Base64
+            basicAuth(
+                username = oauthConfig.clientId.encodeURLParameter(spaceToPlus = true),
+                password = oauthConfig.clientSecret.encodeURLParameter(spaceToPlus = true),
+            )
         }
     }.body<TokenRefreshResponse>()
 
@@ -217,7 +221,11 @@ private suspend fun HttpClient.introspectToken(
     }
     val response = submitForm(url = config.endpoint, formParameters = formParameters) {
         if (config.authMethod == ClientAuthenticationMethod.ClientSecretBasic) {
-            basicAuth(username = config.clientId, password = config.clientSecret)
+            // RFC 6749 2.3.1: form-encode the client ID and secret before Base64
+            basicAuth(
+                username = config.clientId.encodeURLParameter(spaceToPlus = true),
+                password = config.clientSecret.encodeURLParameter(spaceToPlus = true),
+            )
         }
     }
     return response.body<JsonObject>().toTokenIntrospection()

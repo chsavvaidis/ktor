@@ -17,9 +17,9 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.server.sessions.*
 import io.ktor.server.testing.*
-import io.ktor.util.*
 import io.ktor.utils.io.*
 import kotlinx.serialization.Serializable
+import kotlin.io.encoding.Base64
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -351,7 +351,7 @@ class OAuthFlowTest {
     }
 
     @Test
-    fun `basic auth token request omits client secret from body`() = testApplication {
+    fun `basic auth token request form-encodes credentials and omits client secret from body`() = testApplication {
         var tokenAuthHeader: String? = null
         var tokenBodyClientSecret: String? = null
         externalServices {
@@ -380,8 +380,8 @@ class OAuthFlowTest {
                 name = "test-provider",
                 authorizeUrl = "http://oauth.test/authorize",
                 accessTokenUrl = "http://oauth.test/token",
-                clientId = "test-client-id",
-                clientSecret = "test-client-secret",
+                clientId = "client:1",
+                clientSecret = "s+cr%t",
                 requestMethod = HttpMethod.Post,
                 accessTokenRequiresBasicAuth = true,
             )
@@ -395,7 +395,7 @@ class OAuthFlowTest {
 
         val response = performOAuthFlow(testClient)
         assertEquals(HttpStatusCode.OK, response.status)
-        assertEquals("Basic " + "test-client-id:test-client-secret".encodeBase64(), tokenAuthHeader)
+        assertEquals("Basic " + Base64.encode("client%3A1:s%2Bcr%25t".encodeToByteArray()), tokenAuthHeader)
         assertNull(tokenBodyClientSecret, "client_secret must not be sent in the body when Basic auth is used")
     }
 

@@ -476,6 +476,7 @@ class OidcOAuthCallbackTest {
 
         installSessionTestApp(
             keys,
+            clientSecret = "s+cret",
             configureProvider = {
                 testIssuer(
                     metadata = OpenIdProviderMetadata(
@@ -497,7 +498,7 @@ class OidcOAuthCallbackTest {
         val cookie = browser.signInWithIdToken(idTokensByState, keys, expiresIn = 10.seconds)
         browser.assertMe(cookie, HttpStatusCode.OK, "refreshed-user")
 
-        val expectedAuth = "Basic " + Base64.encode("client-id:client-secret".encodeToByteArray())
+        val expectedAuth = "Basic " + Base64.encode("client-id:s%2Bcret".encodeToByteArray())
         assertEquals(expectedAuth to null, tokenRequestAuth["authorization_code"])
         assertEquals(expectedAuth to null, tokenRequestAuth["refresh_token"])
     }

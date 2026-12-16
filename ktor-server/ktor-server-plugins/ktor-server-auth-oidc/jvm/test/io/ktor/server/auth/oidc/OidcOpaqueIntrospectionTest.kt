@@ -33,7 +33,7 @@ class OidcOpaqueIntrospectionTest {
             assertNull(parameters["client_secret"])
             assertEquals("access_token", parameters["token_type_hint"])
             assertEquals(
-                "Basic ${Base64.getEncoder().encodeToString("resource-server:secret".toByteArray())}",
+                "Basic ${Base64.getEncoder().encodeToString("resource-server:s%2Bcret".toByteArray())}",
                 call.request.headers[HttpHeaders.Authorization],
             )
             when (parameters["token"]) {
@@ -88,7 +88,7 @@ class OidcOpaqueIntrospectionTest {
     fun `opaque introspection post auth treats primitive audience as a single value`() = testApplication {
         openIdIntrospectionProvider { parameters ->
             assertEquals("resource-server", parameters["client_id"])
-            assertEquals("secret", parameters["client_secret"])
+            assertEquals("s+cret", parameters["client_secret"])
             assertEquals("access_token", parameters["token_type_hint"])
             assertNull(call.request.headers[HttpHeaders.Authorization])
             when (parameters["token"]) {
@@ -154,7 +154,7 @@ class OidcOpaqueIntrospectionTest {
                     introspection {
                         endpoint = "$ISSUER_URL/introspect"
                         clientId = "resource-server"
-                        clientSecret = "secret"
+                        clientSecret = "s+cret"
                         this.authMethod = authMethod
                     }
                 }

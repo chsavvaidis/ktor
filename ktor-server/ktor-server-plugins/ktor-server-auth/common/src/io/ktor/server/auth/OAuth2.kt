@@ -8,18 +8,14 @@ import io.ktor.client.*
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
-import io.ktor.http.auth.*
 import io.ktor.http.content.*
 import io.ktor.server.application.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.util.internal.*
-import io.ktor.utils.io.charsets.*
-import io.ktor.utils.io.core.*
 import kotlinx.coroutines.*
 import kotlinx.io.*
 import kotlinx.serialization.json.*
-import kotlin.io.encoding.Base64
 
 internal suspend fun ApplicationCall.oauth2HandleCallback(): OAuthCallback? {
     val params = when (request.contentType()) {
@@ -188,12 +184,10 @@ private suspend fun oauth2RequestAccessToken(
             listOf(ContentType.Application.FormUrlEncoded, ContentType.Application.Json).joinToString(",")
         )
         if (useBasicAuth) {
-            header(
-                HttpHeaders.Authorization,
-                HttpAuthHeader.Single(
-                    AuthScheme.Basic,
-                    Base64.encode("$clientId:$clientSecret".toByteArray(Charsets.ISO_8859_1))
-                ).render()
+            // RFC 6749 2.3.1: form-encode the client ID and secret before Base64
+            basicAuth(
+                username = clientId.encodeURLParameter(spaceToPlus = true),
+                password = clientSecret.encodeURLParameter(spaceToPlus = true)
             )
         }
 

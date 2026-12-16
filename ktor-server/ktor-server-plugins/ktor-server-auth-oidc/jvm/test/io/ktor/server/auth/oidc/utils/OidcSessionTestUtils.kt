@@ -81,6 +81,7 @@ internal suspend fun RoutingContext.respondRefreshedIdToken(
 internal fun ApplicationTestBuilder.installSessionTestApp(
     keys: OpenIdTestKeys,
     endSessionEndpoint: String? = "$ISSUER_URL/logout",
+    clientSecret: String = "client-secret",
     configureProvider: OidcProviderConfig.() -> Unit = { jwt(keys) },
     meResponse: suspend RoutingContext.(OidcToken.Id) -> Unit = { idToken ->
         call.respondText(idToken.userInfo.email ?: idToken.userInfo.subject)
@@ -98,7 +99,7 @@ internal fun ApplicationTestBuilder.installSessionTestApp(
             testIssuer(metadata = browserFlowMetadata(endSessionEndpoint))
             oauth {
                 clientId = "client-id"
-                clientSecret = "client-secret"
+                this.clientSecret = clientSecret
                 onAuthenticated { call.respondText("signed in") }
                 refresh()
                 logout()
